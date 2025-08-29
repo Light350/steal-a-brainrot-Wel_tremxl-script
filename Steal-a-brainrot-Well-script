@@ -1,0 +1,116 @@
+--[[
+    Steal a Brainrot - Script de Teste
+    Autor: [Well_tremx]
+    Finalidade: Testes no jogo "Steal a Brainrot"
+
+    GitHub: https://github.com/Light350/steal-a-brainrot-Well-script
+]]
+
+-- PREVENÇÃO: Impede múltiplas execuções
+if _G.StealBrainrotScriptLoaded then return end
+_G.StealBrainrotScriptLoaded = true
+
+-- Serviços Roblox
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- 🟥 FUNÇÃO 1: Desativar colisão e ajustar visibilidade dos lasers
+local function disableLasers()
+    for _, part in pairs(Workspace:GetDescendants()) do
+        if part:IsA("BasePart") and part.Name:lower():find("laser") then
+            part.CanCollide = false
+            part.Transparency = 0.5 -- Ajuste conforme preferência
+        end
+    end
+end
+
+-- 🟩 FUNÇÃO 2: Aumentar velocidade temporariamente ao roubar um brainrot
+local function boostSpeed()
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+    if humanoid then
+        local originalSpeed = humanoid.WalkSpeed
+        humanoid.WalkSpeed = 50
+        task.wait(5)
+        humanoid.WalkSpeed = originalSpeed
+    end
+end
+
+-- 🟦 FUNÇÃO 3: Detectar aquisição de brainrot
+local function setupBrainrotDetection()
+    Workspace.ChildAdded:Connect(function(child)
+        if child.Name == "Brainrot" and child:FindFirstChild("Owner") and child.Owner.Value == LocalPlayer then
+            boostSpeed()
+        end
+    end)
+end
+
+-- 🟨 FUNÇÃO 4: Destacar brainrots secretos ou especiais
+local function highlightBrainrots()
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and (obj.Name:lower():find("brainrot") or obj.Name:lower():find("god")) then
+            if not obj:FindFirstChildOfClass("Highlight") then
+                local highlight = Instance.new("Highlight")
+                highlight.Adornee = obj
+                highlight.FillColor = Color3.fromRGB(255, 215, 0)
+                highlight.OutlineColor = Color3.fromRGB(255, 0, 0)
+                highlight.Parent = obj
+            end
+        end
+    end
+end
+
+-- 🟧 FUNÇÃO 5: Criar ESP simples para jogadores
+local function createESP(plr)
+    if plr == LocalPlayer then return end
+
+    local function applyESP(character)
+        local head = character:WaitForChild("Head", 5)
+        if head and not head:FindFirstChild("ESPTag") then
+            local tag = Instance.new("BillboardGui")
+            tag.Name = "ESPTag"
+            tag.Adornee = head
+            tag.Size = UDim2.new(0, 100, 0, 40)
+            tag.StudsOffset = Vector3.new(0, 3, 0)
+            tag.AlwaysOnTop = true
+            tag.Parent = head
+
+            local label = Instance.new("TextLabel", tag)
+            label.Size = UDim2.new(1, 0, 1, 0)
+            label.BackgroundTransparency = 1
+            label.Text = plr.Name
+            label.TextColor3 = Color3.fromRGB(0, 255, 0)
+            label.TextStrokeTransparency = 0
+        end
+    end
+
+    if plr.Character then
+        applyESP(plr.Character)
+    end
+
+    plr.CharacterAdded:Connect(function(char)
+        task.wait(1)
+        applyESP(char)
+    end)
+end
+
+local function initESP()
+    for _, plr in pairs(Players:GetPlayers()) do
+        createESP(plr)
+    end
+
+    Players.PlayerAdded:Connect(function(plr)
+        createESP(plr)
+    end)
+end
+
+-- 🔄 EXECUÇÃO DAS FUNÇÕES
+disableLasers()
+highlightBrainrots()
+setupBrainrotDetection()
+initESP()
+
+print("[Steal a Brainrot] Script de Teste Ativado com sucesso!")
